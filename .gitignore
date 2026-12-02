@@ -16,3 +16,6 @@ target/
 # Credenciales (las de MySQL van en variables de entorno)
 .env
 *.log
+
+# Credenciales locales de la API
+application-local.properties

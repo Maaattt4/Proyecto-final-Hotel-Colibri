@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from zeep import Client
 from zeep.exceptions import Fault
 
@@ -28,7 +30,7 @@ pruebas = [
 
 for monto, origen, destino in pruebas:
     try:
-        r = client.service.convertir(float(monto), origen, destino)
+        r = client.service.convertir(Decimal(monto), origen, destino)
         print("convertir(%s, %s, %s) = %s" % (monto, origen, destino, r))
     except Fault as e:
         print("convertir(%s, %s, %s) -> Fault %s" % (monto, origen, destino, e.code))

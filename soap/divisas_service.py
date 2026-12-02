@@ -1,26 +1,30 @@
+from decimal import Decimal, ROUND_HALF_UP
 from wsgiref.simple_server import make_server
 
-from spyne import Application, ServiceBase, Unicode, Array, Fault, Float, rpc
+from spyne import Application, ServiceBase, Unicode, Array, Fault, rpc
+from spyne.model.primitive import Decimal as SpyneDecimal
 from spyne.protocol.soap import Soap11
 from spyne.server.wsgi import WsgiApplication
 
 # Tasas fijas del PDF: cuantos pesos (MXN) vale 1 unidad de cada moneda.
-# Usamos float porque es lo mas simple de manejar en Python (y luego en Java)
 # Si luego queremos otra moneda solo se agrega aqui y ya
 TASAS = {
-    "MXN": 1.0,
-    "USD": 18.0,
-    "EUR": 21.0,
-    "CAD": 13.0,
+    "MXN": Decimal("1.00"),
+    "USD": Decimal("18.00"),
+    "EUR": Decimal("21.00"),
+    "CAD": Decimal("13.00"),
 }
+
+DOS_DECIMALES = Decimal("0.01")
+SEIS_DECIMALES = Decimal("0.000001")
 
 
 def validar_monedas(origen, destino):
     # Esto lo usan las dos operaciones, asi no repetimos el mismo Fault.
-    # Es un error del servicio rechazando la peticion, por eso el codigo es Server
+    # Es Client porque el que se equivoco fue el que llamo, no el servicio
     if origen not in TASAS or destino not in TASAS:
         raise Fault(
-            faultcode="Server.MonedaNoSoportada",
+            faultcode="Client.MonedaNoSoportada",
             faultstring="Moneda no soportada: %s -> %s" % (origen, destino),
         )
 
@@ -36,28 +40,31 @@ class DivisasService(ServiceBase):
     @rpc(
         Unicode(min_occurs=1, nillable=False),
         Unicode(min_occurs=1, nillable=False),
-        _returns=Float,
+        _returns=SpyneDecimal,
     )
     def obtenerTipoCambio(ctx, origen, destino):
         validar_monedas(origen, destino)
 
-        # El tipo de cambio es la tasa del destino entre la del origen,
-        # asi sale directo de la tabla de tasas
-        tipo = TASAS[destino] / TASAS[origen]
-        return round(tipo, 6)
+        # Cuantas unidades de destino me dan por 1 de origen.
+        # Ej: MXN -> USD = 1/18 = 0.055556 (un peso es poquito dolar)
+        tipo = TASAS[origen] / TASAS[destino]
+        return tipo.quantize(SEIS_DECIMALES, rounding=ROUND_HALF_UP)
 
     @rpc(
-        Float(min_occurs=1, nillable=False),
+        SpyneDecimal(min_occurs=1, nillable=False),
         Unicode(min_occurs=1, nillable=False),
         Unicode(min_occurs=1, nillable=False),
-        _returns=Float,
+        _returns=SpyneDecimal,
     )
     def convertir(ctx, monto, origen, destino):
         validar_monedas(origen, destino)
 
+        # por si acaso lo pasamos a Decimal de python
+        monto = Decimal(monto)
+
         if monto <= 0:
             raise Fault(
-                faultcode="Server.MontoInvalido",
+                faultcode="Client.MontoInvalido",
                 faultstring=f"El monto debe ser mayor a cero (llego {monto})",
             )
 
@@ -65,8 +72,9 @@ class DivisasService(ServiceBase):
         # Si usaramos el tipo de cambio ya redondeado se arrastra error
         resultado = monto * TASAS[origen] / TASAS[destino]
 
-        # el pdf pide 2 decimales
-        return round(resultado, 2)
+        # ROUND_HALF_UP = "medio hacia arriba", que es lo que pide el pdf
+        # (el round() normal de python NO hace eso, por eso usamos Decimal)
+        return resultado.quantize(DOS_DECIMALES, rounding=ROUND_HALF_UP)
 
 
 application = Application(
