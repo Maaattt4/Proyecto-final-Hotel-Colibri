@@ -1,0 +1,16 @@
+listarMonedas: ['MXN', 'USD', 'EUR', 'CAD']
+
+--- obtenerTipoCambio ---
+obtenerTipoCambio(USD, MXN) = 18.000000
+obtenerTipoCambio(MXN, USD) = 0.055556
+obtenerTipoCambio(EUR, CAD) = 1.615385
+obtenerTipoCambio(MXN, JPY) -> Fault soap11env:Client.MonedaNoSoportada
+
+--- convertir ---
+convertir(5400, MXN, USD) = 300.00
+convertir(5400, MXN, EUR) = 257.14
+convertir(5400, MXN, CAD) = 415.38
+convertir(100, USD, EUR) = 85.71
+convertir(5400, MXN, JPY) -> Fault soap11env:Client.MonedaNoSoportada
+convertir(0, MXN, USD) -> Fault soap11env:Client.MontoInvalido
+convertir(-10, MXN, USD) -> Fault soap11env:Client.MontoInvalido

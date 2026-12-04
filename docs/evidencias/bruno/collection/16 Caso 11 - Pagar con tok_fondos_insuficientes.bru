@@ -1,0 +1,22 @@
+meta {
+  name: 16 Caso 11 - Pagar con tok_fondos_insuficientes
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/reservas/{{reservaOtraId}}/pago
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "moneda": "MXN",
+    "tokenTarjeta": "tok_fondos_insuficientes"
+  }
+}
+
+assert {
+  res.status: eq 422
+}

@@ -6,7 +6,6 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.hotelcolibri.api.dto.HuespedRequest;
 import com.hotelcolibri.api.exceptions.ConflictoException;
 import com.hotelcolibri.api.exceptions.RecursoNoEncontradoException;
 import com.hotelcolibri.api.model.HuespedModel;
@@ -30,7 +29,7 @@ public class HuespedService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe el huesped " + id));
     }
 
-    public HuespedModel crear(HuespedRequest datos) {
+    public HuespedModel crear(HuespedModel.Request datos) {
         if (huespedRepository.existsByCorreo(datos.correo())) {
             throw new ConflictoException(MSG_CORREO_DUPLICADO + datos.correo());
         }
@@ -42,7 +41,7 @@ public class HuespedService {
         return huespedRepository.save(huesped);
     }
 
-    public HuespedModel actualizar(Long id, HuespedRequest datos) {
+    public HuespedModel actualizar(Long id, HuespedModel.Request datos) {
         HuespedModel huesped = obtener(id);
 
         if (huespedRepository.existsByCorreoAndIdNot(datos.correo(), id)) {

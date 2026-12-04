@@ -8,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.hotelcolibri.api.dto.HuespedRequest;
 import com.hotelcolibri.api.model.HuespedModel;
 import com.hotelcolibri.api.services.HuespedService;
 
@@ -35,7 +34,7 @@ public class HuespedController {
     }
 
     @PostMapping
-    public ResponseEntity<Map<String, Object>> crear(@Valid @RequestBody HuespedRequest datos) {
+    public ResponseEntity<Map<String, Object>> crear(@Valid @RequestBody HuespedModel.Request datos) {
         HuespedModel creado = huespedService.crear(datos);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(creado.getId()).toUri();
@@ -43,7 +42,7 @@ public class HuespedController {
     }
 
     @PutMapping("/{id}")
-    public Map<String, Object> actualizar(@PathVariable Long id, @Valid @RequestBody HuespedRequest datos) {
+    public Map<String, Object> actualizar(@PathVariable Long id, @Valid @RequestBody HuespedModel.Request datos) {
         return Representaciones.huesped(huespedService.actualizar(id, datos));
     }
 }

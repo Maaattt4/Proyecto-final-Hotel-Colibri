@@ -1,0 +1,22 @@
+meta {
+  name: 13 Caso 9 - Pagar en USD con tok_aprobada
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/reservas/{{reservaId}}/pago
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "moneda": "USD",
+    "tokenTarjeta": "tok_aprobada"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

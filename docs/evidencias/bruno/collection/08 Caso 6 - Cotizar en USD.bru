@@ -1,0 +1,19 @@
+meta {
+  name: 08 Caso 6 - Cotizar en USD
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/reservas/{{reservaId}}/cotizacion?moneda=USD
+  body: none
+  auth: none
+}
+
+params:query {
+  moneda: USD
+}
+
+assert {
+  res.status: eq 200
+}

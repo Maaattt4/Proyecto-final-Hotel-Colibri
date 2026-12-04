@@ -8,6 +8,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Getter
@@ -58,4 +61,27 @@ public class ReservaModel {
 
     @Column(name = "folio_factura", length = 20)
     private String folioFactura;
+
+    // ---------- DTOs ----------
+
+    // Crear una reserva. Ojo: no hay campo de precio ni total, eso lo calcula el servidor
+    public record Request(
+            @NotNull Long huespedId,
+            @NotNull Long habitacionId,
+            @NotNull LocalDate entrada,
+            @NotNull LocalDate salida,
+            @NotNull @Min(1) Integer numHuespedes) {
+    }
+
+    // Pagar una reserva
+    public record PagoRequest(
+            @NotBlank String moneda,
+            @NotBlank String tokenTarjeta) {
+    }
+
+    // Facturar una reserva pagada
+    public record FacturaRequest(
+            @NotBlank String rfc,
+            @NotBlank String razonSocial) {
+    }
 }

@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.hotelcolibri.api.dto.HabitacionRequest;
 import com.hotelcolibri.api.exceptions.SolicitudInvalidaException;
 import com.hotelcolibri.api.model.HabitacionModel;
 import com.hotelcolibri.api.services.HabitacionService;
@@ -56,7 +55,7 @@ public class HabitacionController {
     }
 
     @PostMapping
-    public ResponseEntity<Map<String, Object>> crear(@Valid @RequestBody HabitacionRequest datos) {
+    public ResponseEntity<Map<String, Object>> crear(@Valid @RequestBody HabitacionModel.Request datos) {
         HabitacionModel creada = habitacionService.crear(datos);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(creada.getId()).toUri();
@@ -64,7 +63,7 @@ public class HabitacionController {
     }
 
     @PutMapping("/{id}")
-    public Map<String, Object> actualizar(@PathVariable Long id, @Valid @RequestBody HabitacionRequest datos) {
+    public Map<String, Object> actualizar(@PathVariable Long id, @Valid @RequestBody HabitacionModel.Request datos) {
         return Representaciones.habitacion(habitacionService.actualizar(id, datos));
     }
 

@@ -12,9 +12,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.hotelcolibri.api.dto.FacturaRequest;
-import com.hotelcolibri.api.dto.PagoRequest;
-import com.hotelcolibri.api.dto.ReservaRequest;
 import com.hotelcolibri.api.exceptions.ConflictoException;
 import com.hotelcolibri.api.exceptions.ErrorInternoException;
 import com.hotelcolibri.api.exceptions.RecursoNoEncontradoException;
@@ -66,7 +63,7 @@ public class ReservaService {
 
     // @Transactional para que revisar el traslape y guardar sea una sola operacion
     @Transactional
-    public ReservaModel crear(ReservaRequest datos) {
+    public ReservaModel crear(ReservaModel.Request datos) {
         // Regla 1: salida despues de entrada y la entrada no puede estar en el pasado
         if (!datos.salida().isAfter(datos.entrada())) {
             throw new SolicitudInvalidaException(MSG_FECHAS_INVALIDAS);
@@ -95,9 +92,9 @@ public class ReservaService {
         }
 
         // Regla 4: el total lo calcula el servidor = noches x precio por noche.
-        // Contamos los dias que el huesped esta en el hotel: llega el 15 y se va el 18,
-        // o sea los dias 15, 16, 17 y 18
-        long noches = ChronoUnit.DAYS.between(datos.entrada(), datos.salida()) + 1;
+        // Se cobran noches, no dias: llega el 15 y se va el 18 = noches del 15, 16 y 17 (3).
+        // Asi el caso 2 del enunciado da 3 x 1,800 = 5,400 MXN
+        long noches = ChronoUnit.DAYS.between(datos.entrada(), datos.salida());
         BigDecimal total = habitacion.getPrecioNoche().multiply(BigDecimal.valueOf(noches));
 
         ReservaModel reserva = new ReservaModel();
@@ -129,7 +126,7 @@ public class ReservaService {
 
     // ---------- pagar (composicion de servicios) ----------
 
-    public ReservaModel pagar(Long id, PagoRequest datos) {
+    public ReservaModel pagar(Long id, ReservaModel.PagoRequest datos) {
         // 1) la reserva tiene que estar PENDIENTE
         ReservaModel reserva = obtener(id);
         if (reserva.getEstado() != EstadoReserva.PENDIENTE) {
@@ -164,7 +161,7 @@ public class ReservaService {
 
     // ---------- facturar ----------
 
-    public ReservaModel facturar(Long id, FacturaRequest datos) {
+    public ReservaModel facturar(Long id, ReservaModel.FacturaRequest datos) {
         ReservaModel reserva = obtener(id);
 
         // Regla 8: solo se factura una reserva pagada, y una sola vez

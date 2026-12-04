@@ -1,0 +1,22 @@
+meta {
+  name: 21 Caso 13 - Facturar con RFC invalido
+  type: http
+  seq: 21
+}
+
+post {
+  url: {{baseUrl}}/reservas/{{reservaFacturaId}}/factura
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "rfc": "RFC-MALO",
+    "razonSocial": "Publico en general"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

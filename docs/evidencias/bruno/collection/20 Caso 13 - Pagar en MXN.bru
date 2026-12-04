@@ -1,0 +1,22 @@
+meta {
+  name: 20 Caso 13 - Pagar en MXN
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{baseUrl}}/reservas/{{reservaFacturaId}}/pago
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "moneda": "MXN",
+    "tokenTarjeta": "tok_aprobada"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

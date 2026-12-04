@@ -1,0 +1,25 @@
+meta {
+  name: 07 Caso 5 - 4 huespedes en la 102
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/reservas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "huespedId": {{huespedId}},
+    "habitacionId": {{hab102}},
+    "entrada": "2027-03-01",
+    "salida": "2027-03-03",
+    "numHuespedes": 4
+  }
+}
+
+assert {
+  res.status: eq 422
+}

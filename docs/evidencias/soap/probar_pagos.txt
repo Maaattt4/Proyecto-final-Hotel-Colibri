@@ -1,0 +1,24 @@
+--- autorizarPago ---
+pago RES-1 aprobado = PAG-000001
+pago RES-1 otra vez (duplicado) -> Fault soap11env:Client.PagoDuplicado
+pago RES-2 fondos insuficientes -> Fault soap11env:Client.PagoRechazado
+pago RES-3 token raro -> Fault soap11env:Client.TokenInvalido
+pago RES-4 moneda JPY -> Fault soap11env:Client.MonedaNoSoportada
+pago RES-5 monto 0 -> Fault soap11env:Client.MontoInvalido
+
+--- consultarPago ---
+consultarPago(PAG-000001) = APROBADO
+consultarPago(PAG-999999) -> Fault soap11env:Client.PagoInexistente
+
+--- emitirFactura ---
+factura RFC valido = FAC-000001
+factura otra vez -> Fault soap11env:Client.FacturaDuplicada
+pago RES-6 aprobado = PAG-000002
+factura RFC malo -> Fault soap11env:Client.RfcInvalido
+
+--- reembolsarPago ---
+reembolsarPago(PAG-000001) = True
+reembolsarPago otra vez -> Fault soap11env:Client.PagoYaReembolsado
+consultarPago despues del reembolso = REEMBOLSADO
+factura de un pago reembolsado -> Fault soap11env:Client.PagoNoFacturable
+reembolsarPago(PAG-999999) -> Fault soap11env:Client.PagoInexistente

@@ -22,7 +22,7 @@ public interface IHabitacionRepository extends JpaRepository<HabitacionModel, Lo
     @Query("SELECT h FROM HabitacionModel h WHERE h.activa = true AND h.capacidad >= :huespedes "
             + "AND NOT EXISTS (SELECT r FROM ReservaModel r WHERE r.habitacion = h "
             + "AND r.estado <> com.hotelcolibri.api.model.EstadoReserva.CANCELADA "
-            + "AND r.entrada <= :salida AND r.salida >= :entrada) ORDER BY h.numero")
+            + "AND r.entrada < :salida AND r.salida > :entrada) ORDER BY h.numero")
     List<HabitacionModel> buscarDisponibles(@Param("entrada") LocalDate entrada,
                                             @Param("salida") LocalDate salida,
                                             @Param("huespedes") int huespedes);

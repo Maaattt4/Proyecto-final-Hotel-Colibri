@@ -7,7 +7,6 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.hotelcolibri.api.dto.HabitacionRequest;
 import com.hotelcolibri.api.exceptions.ConflictoException;
 import com.hotelcolibri.api.exceptions.RecursoNoEncontradoException;
 import com.hotelcolibri.api.exceptions.SolicitudInvalidaException;
@@ -32,7 +31,7 @@ public class HabitacionService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe la habitacion " + id));
     }
 
-    public HabitacionModel crear(HabitacionRequest datos) {
+    public HabitacionModel crear(HabitacionModel.Request datos) {
         if (habitacionRepository.existsByNumero(datos.numero())) {
             throw new ConflictoException(MSG_NUMERO_DUPLICADO + datos.numero());
         }
@@ -42,7 +41,7 @@ public class HabitacionService {
         return habitacionRepository.save(habitacion);
     }
 
-    public HabitacionModel actualizar(Long id, HabitacionRequest datos) {
+    public HabitacionModel actualizar(Long id, HabitacionModel.Request datos) {
         HabitacionModel habitacion = obtener(id);
 
         // el numero tiene que seguir siendo unico (sin contar a esta misma habitacion)
@@ -73,7 +72,7 @@ public class HabitacionService {
     }
 
 
-    private void copiarDatos(HabitacionModel habitacion, HabitacionRequest datos) {
+    private void copiarDatos(HabitacionModel habitacion, HabitacionModel.Request datos) {
         habitacion.setNumero(datos.numero());
         habitacion.setTipo(datos.tipo());
         habitacion.setCapacidad(datos.capacidad());

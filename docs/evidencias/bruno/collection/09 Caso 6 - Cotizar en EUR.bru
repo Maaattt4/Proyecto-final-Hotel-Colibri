@@ -1,0 +1,19 @@
+meta {
+  name: 09 Caso 6 - Cotizar en EUR
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/reservas/{{reservaId}}/cotizacion?moneda=EUR
+  body: none
+  auth: none
+}
+
+params:query {
+  moneda: EUR
+}
+
+assert {
+  res.status: eq 200
+}

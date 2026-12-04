@@ -1,0 +1,15 @@
+meta {
+  name: 23 Caso 15 - Cancelar la reserva del caso 2
+  type: http
+  seq: 23
+}
+
+post {
+  url: {{baseUrl}}/reservas/{{reservaId}}/cancelacion
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

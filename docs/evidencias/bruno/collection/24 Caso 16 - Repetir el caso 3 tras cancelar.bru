@@ -1,0 +1,25 @@
+meta {
+  name: 24 Caso 16 - Repetir el caso 3 tras cancelar
+  type: http
+  seq: 24
+}
+
+post {
+  url: {{baseUrl}}/reservas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "huespedId": {{huespedId}},
+    "habitacionId": {{hab102}},
+    "entrada": "2027-01-17",
+    "salida": "2027-01-19",
+    "numHuespedes": 2
+  }
+}
+
+assert {
+  res.status: eq 201
+}

@@ -1,0 +1,25 @@
+meta {
+  name: 06 Caso 4 - Salida anterior a la entrada
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/reservas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "huespedId": {{huespedId}},
+    "habitacionId": {{hab102}},
+    "entrada": "2027-02-10",
+    "salida": "2027-02-05",
+    "numHuespedes": 1
+  }
+}
+
+assert {
+  res.status: eq 400
+}

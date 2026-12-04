@@ -7,6 +7,10 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Getter
@@ -37,4 +41,13 @@ public class HabitacionModel {
     // Las habitaciones con reservas no se borran, solo se desactivan
     @Column(nullable = false)
     private Boolean activa = true;
+
+    // DTO: lo que el cliente manda para crear o modificar una habitacion
+    public record Request(
+            @NotBlank String numero,
+            @NotNull TipoHabitacion tipo,
+            @NotNull @Min(1) Integer capacidad,
+            @NotNull @DecimalMin("0.01") BigDecimal precioNoche,
+            Boolean activa) {
+    }
 }

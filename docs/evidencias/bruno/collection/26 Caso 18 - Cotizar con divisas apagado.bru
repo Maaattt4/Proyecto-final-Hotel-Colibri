@@ -1,0 +1,23 @@
+meta {
+  name: 26 Caso 18 - Cotizar con divisas apagado
+  type: http
+  seq: 26
+}
+
+get {
+  url: {{baseUrl}}/reservas/{{reservaOtraId}}/cotizacion?moneda=USD
+  body: none
+  auth: none
+}
+
+params:query {
+  moneda: USD
+}
+
+assert {
+  res.status: eq 503
+}
+
+docs {
+  Antes de enviarla hay que detener divisas_service.py.
+}

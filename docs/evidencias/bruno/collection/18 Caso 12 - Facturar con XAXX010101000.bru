@@ -1,0 +1,22 @@
+meta {
+  name: 18 Caso 12 - Facturar con XAXX010101000
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/reservas/{{reservaId}}/factura
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "rfc": "XAXX010101000",
+    "razonSocial": "Publico en general"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

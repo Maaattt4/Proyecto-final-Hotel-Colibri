@@ -1,0 +1,22 @@
+meta {
+  name: 14 Caso 10 - Pagar otra vez
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/reservas/{{reservaId}}/pago
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "moneda": "USD",
+    "tokenTarjeta": "tok_aprobada"
+  }
+}
+
+assert {
+  res.status: eq 409
+}

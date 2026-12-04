@@ -1,0 +1,29 @@
+meta {
+  name: 19 Caso 13 - Crear reserva para facturar (101)
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/reservas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "huespedId": {{huespedId}},
+    "habitacionId": {{hab101}},
+    "entrada": "2027-03-10",
+    "salida": "2027-03-12",
+    "numHuespedes": 1
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:post-response {
+  bru.setVar("reservaFacturaId", res.body.reservationId.split("-")[1]);
+}

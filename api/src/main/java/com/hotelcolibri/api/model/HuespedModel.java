@@ -5,6 +5,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Getter
@@ -25,4 +27,11 @@ public class HuespedModel {
 
     @Column(nullable = false, length = 30)
     private String telefono;
+
+    // DTO: lo que el cliente manda para registrar o modificar un huesped
+    public record Request(
+            @NotBlank String nombre,
+            @NotBlank @Email String correo,
+            @NotBlank String telefono) {
+    }
 }

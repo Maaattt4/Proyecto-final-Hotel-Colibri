@@ -1,0 +1,21 @@
+meta {
+  name: 22 Caso 14 - Disponibles del 15 al 18 de enero para 2
+  type: http
+  seq: 22
+}
+
+get {
+  url: {{baseUrl}}/habitaciones?entrada=2027-01-15&salida=2027-01-18&huespedes=2
+  body: none
+  auth: none
+}
+
+params:query {
+  entrada: 2027-01-15
+  salida: 2027-01-18
+  huespedes: 2
+}
+
+assert {
+  res.status: eq 200
+}

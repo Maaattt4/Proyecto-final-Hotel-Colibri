@@ -1,0 +1,1020 @@
+{
+  "info": {
+    "_postman_id": "442e7797-4746-4267-9b83-af69237c17bc",
+    "name": "Hotel Colibri",
+    "description": "Las 18 pruebas obligatorias, en orden, con la base recien creada. La ultima requiere detener divisas_service.py.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "huespedId",
+      "value": ""
+    },
+    {
+      "key": "hab101",
+      "value": ""
+    },
+    {
+      "key": "hab102",
+      "value": ""
+    },
+    {
+      "key": "hab201",
+      "value": ""
+    },
+    {
+      "key": "reservaId",
+      "value": ""
+    },
+    {
+      "key": "reservaOtraId",
+      "value": ""
+    },
+    {
+      "key": "reservaFacturaId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Listar habitaciones",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 200', () => pm.response.to.have.status(200));",
+              "pm.response.json().forEach(h => pm.collectionVariables.set(\"hab\" + h.identifier, h[\"@id\"].split(\"/\").pop()));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/habitaciones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "habitaciones"
+          ]
+        }
+      }
+    },
+    {
+      "name": "02 Crear huesped",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"huespedId\", Number(pm.response.json().identifier));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/huespedes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "huespedes"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Ana Torres\",\n  \"correo\": \"ana{{$timestamp}}@correo.mx\",\n  \"telefono\": \"5512345678\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Caso 1 - Consultar monedas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/divisas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "divisas"
+          ]
+        }
+      }
+    },
+    {
+      "name": "04 Caso 2 - Crear reserva 102 del 15 al 18 de enero",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"reservaId\", pm.response.json().reservationId.split(\"-\")[1]);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"huespedId\": {{huespedId}},\n  \"habitacionId\": {{hab102}},\n  \"entrada\": \"2027-01-15\",\n  \"salida\": \"2027-01-18\",\n  \"numHuespedes\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "05 Caso 3 - Reserva 102 del 17 al 19 (traslape)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"huespedId\": {{huespedId}},\n  \"habitacionId\": {{hab102}},\n  \"entrada\": \"2027-01-17\",\n  \"salida\": \"2027-01-19\",\n  \"numHuespedes\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "06 Caso 4 - Salida anterior a la entrada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"huespedId\": {{huespedId}},\n  \"habitacionId\": {{hab102}},\n  \"entrada\": \"2027-02-10\",\n  \"salida\": \"2027-02-05\",\n  \"numHuespedes\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "07 Caso 5 - 4 huespedes en la 102",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 422', () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"huespedId\": {{huespedId}},\n  \"habitacionId\": {{hab102}},\n  \"entrada\": \"2027-03-01\",\n  \"salida\": \"2027-03-03\",\n  \"numHuespedes\": 4\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08 Caso 6 - Cotizar en USD",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaId}}/cotizacion?moneda=USD",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaId}}",
+            "cotizacion"
+          ],
+          "query": [
+            {
+              "key": "moneda",
+              "value": "USD"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "09 Caso 6 - Cotizar en EUR",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaId}}/cotizacion?moneda=EUR",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaId}}",
+            "cotizacion"
+          ],
+          "query": [
+            {
+              "key": "moneda",
+              "value": "EUR"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "10 Caso 6 - Cotizar en CAD",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaId}}/cotizacion?moneda=CAD",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaId}}",
+            "cotizacion"
+          ],
+          "query": [
+            {
+              "key": "moneda",
+              "value": "CAD"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 Caso 7 - Cotizar en JPY",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaId}}/cotizacion?moneda=JPY",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaId}}",
+            "cotizacion"
+          ],
+          "query": [
+            {
+              "key": "moneda",
+              "value": "JPY"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 Caso 8 - Llegada de una reserva pendiente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaId}}/llegada",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaId}}",
+            "llegada"
+          ]
+        }
+      }
+    },
+    {
+      "name": "13 Caso 9 - Pagar en USD con tok_aprobada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaId}}/pago",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaId}}",
+            "pago"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"moneda\": \"USD\",\n  \"tokenTarjeta\": \"tok_aprobada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "14 Caso 10 - Pagar otra vez",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaId}}/pago",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaId}}",
+            "pago"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"moneda\": \"USD\",\n  \"tokenTarjeta\": \"tok_aprobada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "15 Caso 11 - Crear otra reserva (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"reservaOtraId\", pm.response.json().reservationId.split(\"-\")[1]);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"huespedId\": {{huespedId}},\n  \"habitacionId\": {{hab201}},\n  \"entrada\": \"2027-02-01\",\n  \"salida\": \"2027-02-03\",\n  \"numHuespedes\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "16 Caso 11 - Pagar con tok_fondos_insuficientes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 422', () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaOtraId}}/pago",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaOtraId}}",
+            "pago"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"moneda\": \"MXN\",\n  \"tokenTarjeta\": \"tok_fondos_insuficientes\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "17 Caso 11 - La reserva sigue PENDIENTE",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaOtraId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaOtraId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "18 Caso 12 - Facturar con XAXX010101000",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaId}}/factura",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaId}}",
+            "factura"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rfc\": \"XAXX010101000\",\n  \"razonSocial\": \"Publico en general\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "19 Caso 13 - Crear reserva para facturar (101)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"reservaFacturaId\", pm.response.json().reservationId.split(\"-\")[1]);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"huespedId\": {{huespedId}},\n  \"habitacionId\": {{hab101}},\n  \"entrada\": \"2027-03-10\",\n  \"salida\": \"2027-03-12\",\n  \"numHuespedes\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "20 Caso 13 - Pagar en MXN",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaFacturaId}}/pago",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaFacturaId}}",
+            "pago"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"moneda\": \"MXN\",\n  \"tokenTarjeta\": \"tok_aprobada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "21 Caso 13 - Facturar con RFC invalido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaFacturaId}}/factura",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaFacturaId}}",
+            "factura"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rfc\": \"RFC-MALO\",\n  \"razonSocial\": \"Publico en general\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "22 Caso 14 - Disponibles del 15 al 18 de enero para 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/habitaciones?entrada=2027-01-15&salida=2027-01-18&huespedes=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "habitaciones"
+          ],
+          "query": [
+            {
+              "key": "entrada",
+              "value": "2027-01-15"
+            },
+            {
+              "key": "salida",
+              "value": "2027-01-18"
+            },
+            {
+              "key": "huespedes",
+              "value": "2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "23 Caso 15 - Cancelar la reserva del caso 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaId}}/cancelacion",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaId}}",
+            "cancelacion"
+          ]
+        }
+      }
+    },
+    {
+      "name": "24 Caso 16 - Repetir el caso 3 tras cancelar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"huespedId\": {{huespedId}},\n  \"habitacionId\": {{hab102}},\n  \"entrada\": \"2027-01-17\",\n  \"salida\": \"2027-01-19\",\n  \"numHuespedes\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "25 Caso 17 - Consultar una reserva (JSON-LD)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "26 Caso 18 - Cotizar con divisas apagado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo 503', () => pm.response.to.have.status(503));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaOtraId}}/cotizacion?moneda=USD",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaOtraId}}",
+            "cotizacion"
+          ],
+          "query": [
+            {
+              "key": "moneda",
+              "value": "USD"
+            }
+          ]
+        },
+        "description": "Antes de enviarla hay que detener divisas_service.py."
+      }
+    }
+  ]
+}

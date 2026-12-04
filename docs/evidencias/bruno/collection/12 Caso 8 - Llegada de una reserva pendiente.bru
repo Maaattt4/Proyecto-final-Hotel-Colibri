@@ -1,0 +1,15 @@
+meta {
+  name: 12 Caso 8 - Llegada de una reserva pendiente
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/reservas/{{reservaId}}/llegada
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 409
+}

@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Hotel Colibri",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

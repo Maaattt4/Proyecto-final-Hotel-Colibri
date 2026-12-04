@@ -1,0 +1,19 @@
+meta {
+  name: 01 Listar habitaciones
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/habitaciones
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  res.body.forEach(h => bru.setVar("hab" + h.identifier, h["@id"].split("/").pop()));
+}

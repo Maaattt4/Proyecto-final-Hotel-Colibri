@@ -1,0 +1,29 @@
+meta {
+  name: 15 Caso 11 - Crear otra reserva (201)
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/reservas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "huespedId": {{huespedId}},
+    "habitacionId": {{hab201}},
+    "entrada": "2027-02-01",
+    "salida": "2027-02-03",
+    "numHuespedes": 2
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:post-response {
+  bru.setVar("reservaOtraId", res.body.reservationId.split("-")[1]);
+}

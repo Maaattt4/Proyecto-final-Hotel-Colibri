@@ -1,0 +1,29 @@
+meta {
+  name: 04 Caso 2 - Crear reserva 102 del 15 al 18 de enero
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/reservas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "huespedId": {{huespedId}},
+    "habitacionId": {{hab102}},
+    "entrada": "2027-01-15",
+    "salida": "2027-01-18",
+    "numHuespedes": 2
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:post-response {
+  bru.setVar("reservaId", res.body.reservationId.split("-")[1]);
+}

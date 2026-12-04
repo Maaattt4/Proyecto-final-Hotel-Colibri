@@ -1,0 +1,15 @@
+meta {
+  name: 25 Caso 17 - Consultar una reserva (JSON-LD)
+  type: http
+  seq: 25
+}
+
+get {
+  url: {{baseUrl}}/reservas/{{reservaId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

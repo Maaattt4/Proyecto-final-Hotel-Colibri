@@ -9,9 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.hotelcolibri.api.dto.FacturaRequest;
-import com.hotelcolibri.api.dto.PagoRequest;
-import com.hotelcolibri.api.dto.ReservaRequest;
 import com.hotelcolibri.api.model.EstadoReserva;
 import com.hotelcolibri.api.model.ReservaModel;
 import com.hotelcolibri.api.services.ReservaService;
@@ -29,7 +26,7 @@ public class ReservaController {
     }
 
     @PostMapping
-    public ResponseEntity<Map<String, Object>> crear(@Valid @RequestBody ReservaRequest datos) {
+    public ResponseEntity<Map<String, Object>> crear(@Valid @RequestBody ReservaModel.Request datos) {
         ReservaModel creada = reservaService.crear(datos);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(creada.getId()).toUri();
@@ -58,12 +55,12 @@ public class ReservaController {
     // Las acciones del ciclo de vida son sub-recursos (sustantivos) y el verbo es el POST
 
     @PostMapping("/{id}/pago")
-    public Map<String, Object> pagar(@PathVariable Long id, @Valid @RequestBody PagoRequest datos) {
+    public Map<String, Object> pagar(@PathVariable Long id, @Valid @RequestBody ReservaModel.PagoRequest datos) {
         return Representaciones.reserva(reservaService.pagar(id, datos));
     }
 
     @PostMapping("/{id}/factura")
-    public Map<String, Object> facturar(@PathVariable Long id, @Valid @RequestBody FacturaRequest datos) {
+    public Map<String, Object> facturar(@PathVariable Long id, @Valid @RequestBody ReservaModel.FacturaRequest datos) {
         return Representaciones.reserva(reservaService.facturar(id, datos));
     }
 

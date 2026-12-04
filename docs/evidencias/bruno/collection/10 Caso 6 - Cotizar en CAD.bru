@@ -1,0 +1,19 @@
+meta {
+  name: 10 Caso 6 - Cotizar en CAD
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/reservas/{{reservaId}}/cotizacion?moneda=CAD
+  body: none
+  auth: none
+}
+
+params:query {
+  moneda: CAD
+}
+
+assert {
+  res.status: eq 200
+}

@@ -1,0 +1,19 @@
+meta {
+  name: 11 Caso 7 - Cotizar en JPY
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/reservas/{{reservaId}}/cotizacion?moneda=JPY
+  body: none
+  auth: none
+}
+
+params:query {
+  moneda: JPY
+}
+
+assert {
+  res.status: eq 400
+}
